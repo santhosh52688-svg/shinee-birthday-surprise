@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday, Shiny 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400&family=Pinyon+Script&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#0a0608;
+  --rose:#e8758a;
+  --rose-light:#f5a3b3;
+  --gold:#d4a853;
+  --gold-light:#f0cc7e;
+  --cream:#fdf0f3;
+  --text:#f5e8ea;
+  --muted:#c4a0a8;
+  --card-bg:rgba(255,255,255,0.04);
+  --card-border:rgba(232,117,138,0.2);
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* Custom cursor */
+.cursor{
+  position:fixed;width:12px;height:12px;
+  background:var(--rose);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transition:transform 0.15s ease;
+  mix-blend-mode:screen;
+}
+.cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(232,117,138,0.5);
+  border-radius:50%;pointer-events:none;
+  z-index:9998;transition:all 0.25s ease;
+}
+
+/* Canvas stars */
+#starCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* Floating petals */
+.petal{
+  position:fixed;pointer-events:none;z-index:1;
+  font-size:1.1rem;opacity:0;
+  animation:petalFall linear infinite;
+}
+@keyframes petalFall{
+  0%{transform:translateY(-20px) rotate(0deg) translateX(0);opacity:0.8;}
+  50%{transform:translateY(50vh) rotate(180deg) translateX(30px);opacity:0.5;}
+  100%{transform:translateY(105vh) rotate(360deg) translateX(-20px);opacity:0;}
+}
+
+/* ─── INTRO SCREEN ─── */
+#intro{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:opacity 1.2s ease, visibility 1.2s ease;
+}
+#intro.hide{opacity:0;visibility:hidden;}
+
+.intro-name{
+  font-family:'Pinyon Script',cursive;
+  font-size:clamp(4rem,18vw,10rem);
+  color:var(--rose);
+  opacity:0;
+  animation:nameReveal 2s 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+  text-shadow:0 0 60px rgba(232,117,138,0.4);
+}
+@keyframes nameReveal{
+  from{opacity:0;transform:translateY(40px) scale(0.9);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+.intro-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.1rem;
+  color:var(--muted);letter-spacing:0.2em;
+  margin-top:1rem;
+  opacity:0;animation:fadeIn 1.5s 1.8s ease forwards;
+}
+.intro-tap{
+  margin-top:3rem;font-size:0.75rem;
+  letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--rose);opacity:0;
+  animation:fadeIn 1s 2.8s ease forwards, blink 2s 2.8s ease infinite;
+  cursor:pointer;border:1px solid rgba(232,117,138,0.4);
+  padding:0.7rem 2rem;border-radius:50px;
+  transition:all 0.3s;
+}
+.intro-tap:hover{background:rgba(232,117,138,0.1);}
+@keyframes blink{0%,100%{opacity:0.6;}50%{opacity:1;}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ─── MAIN CONTENT ─── */
+main{position:relative;z-index:2;}
+
+/* ─── HERO ─── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:2rem;
+  position:relative;overflow:hidden;
+}
+
+.hero-eyebrow{
+  font-size:0.7rem;letter-spacing:0.5em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:2rem;
+  opacity:0;animation:fadeUp 1s 0.2s ease forwards;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,12vw,8rem);
+  font-weight:300;line-height:1.05;
+  opacity:0;animation:fadeUp 1.2s 0.4s ease forwards;
+}
+.hero-title .script{
+  font-family:'Pinyon Script',cursive;
+  font-size:1.3em;color:var(--rose);
+  display:block;line-height:0.9;
+}
+.hero-date{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.3rem;
+  color:var(--gold-light);margin-top:1.5rem;
+  opacity:0;animation:fadeUp 1s 0.8s ease forwards;
+}
+.hero-desc{
+  max-width:500px;font-size:1.05rem;
+  line-height:1.9;color:var(--muted);
+  margin-top:1.5rem;
+  opacity:0;animation:fadeUp 1s 1s ease forwards;
+}
+.scroll-hint{
+  margin-top:3rem;font-size:0.65rem;
+  letter-spacing:0.4em;text-transform:uppercase;
+  color:rgba(232,117,138,0.5);
+  opacity:0;animation:fadeUp 1s 1.4s ease forwards;
+}
+.scroll-line{
+  width:1px;height:60px;
+  background:linear-gradient(to bottom, var(--rose), transparent);
+  margin:0.8rem auto 0;
+  animation:scrollLine 2s 1.6s ease infinite;
+}
+@keyframes scrollLine{
+  0%{transform:scaleY(0);transform-origin:top;}
+  50%{transform:scaleY(1);transform-origin:top;}
+  51%{transform:scaleY(1);transform-origin:bottom;}
+  100%{transform:scaleY(0);transform-origin:bottom;}
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* Rose glow behind title */
+.hero-glow{
+  position:absolute;
+  width:600px;height:600px;
+  background:radial-gradient(circle, rgba(232,117,138,0.08) 0%, transparent 70%);
+  border-radius:50%;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  animation:glowPulse 4s ease-in-out infinite;
+}
+@keyframes glowPulse{
+  0%,100%{transform:translate(-50%,-50%) scale(1);}
+  50%{transform:translate(-50%,-50%) scale(1.15);}
+}
+
+/* ─── SECTIONS ─── */
+section{
+  padding:6rem 2rem;
+  max-width:800px;
+  margin:0 auto;
+  position:relative;
+}
+
+.section-label{
+  font-size:0.65rem;letter-spacing:0.5em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:1.5rem;display:block;
+}
+
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:300;line-height:1.2;
+  margin-bottom:2rem;
+  color:var(--cream);
+}
+.section-title em{
+  font-style:italic;color:var(--rose-light);
+}
+
+.section-body{
+  font-size:1.05rem;line-height:2;
+  color:var(--muted);
+  border-left:1px solid rgba(232,117,138,0.2);
+  padding-left:1.8rem;
+}
+.section-body p+p{margin-top:1.2rem;}
+
+/* Reveal animation */
+.reveal{
+  opacity:0;transform:translateY(50px);
+  transition:opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:0.1s;}
+.reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;}
+
+/* ─── DIVIDER ─── */
+.divider{
+  display:flex;align-items:center;
+  gap:1rem;padding:0 2rem;
+  max-width:800px;margin:0 auto;
+}
+.divider-line{flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(232,117,138,0.3),transparent);}
+.divider-icon{color:var(--rose);font-size:1rem;}
+
+/* ─── CARDS GRID ─── */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1.2rem;margin-top:2.5rem;
+}
+
+.mini-card{
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:20px;padding:1.8rem 1.5rem;
+  text-align:center;
+  transition:transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.mini-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(232,117,138,0.5);
+  box-shadow:0 20px 40px rgba(232,117,138,0.1);
+}
+.mini-card .emoji{font-size:2rem;display:block;margin-bottom:1rem;}
+.mini-card p{font-size:0.95rem;line-height:1.7;color:var(--muted);}
+
+/* ─── BUBBLE TAGS ─── */
+.bubbles{
+  display:flex;flex-wrap:wrap;gap:0.8rem;
+  margin-top:2rem;
+}
+.bubble{
+  padding:0.5rem 1.2rem;
+  border:1px solid rgba(232,117,138,0.3);
+  border-radius:50px;font-size:0.9rem;
+  color:var(--rose-light);
+  background:rgba(232,117,138,0.05);
+  transition:all 0.3s;
+}
+.bubble:hover{
+  background:rgba(232,117,138,0.15);
+  border-color:var(--rose);
+  transform:scale(1.05);
+}
+
+/* ─── PROMISE LIST ─── */
+.promise-list{list-style:none;margin-top:2rem;}
+.promise-list li{
+  display:flex;align-items:flex-start;
+  gap:1rem;padding:1rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  font-size:1rem;line-height:1.7;color:var(--muted);
+  transition:color 0.3s;
+}
+.promise-list li:hover{color:var(--cream);}
+.promise-list li::before{
+  content:'✦';color:var(--rose);
+  font-size:0.7rem;margin-top:0.4rem;flex-shrink:0;
+}
+
+/* ─── QUOTE BLOCK ─── */
+.quote-block{
+  background:linear-gradient(135deg,rgba(232,117,138,0.08),rgba(212,168,83,0.06));
+  border:1px solid rgba(232,117,138,0.2);
+  border-radius:24px;padding:3rem 2.5rem;
+  text-align:center;margin-top:2rem;
+  position:relative;overflow:hidden;
+}
+.quote-block::before{
+  content:'"';
+  position:absolute;top:-20px;left:20px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:10rem;color:rgba(232,117,138,0.08);
+  line-height:1;pointer-events:none;
+}
+.quote-block p{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.4rem;
+  line-height:1.8;color:var(--cream);
+  position:relative;z-index:1;
+}
+
+/* ─── MEET SECTION ─── */
+.meet-visual{
+  display:flex;align-items:center;
+  justify-content:center;gap:1.5rem;
+  margin:2.5rem 0;flex-wrap:wrap;
+}
+.meet-dot{
+  width:14px;height:14px;
+  border-radius:50%;
+  background:var(--rose);
+  box-shadow:0 0 20px rgba(232,117,138,0.5);
+  animation:dotPulse 2s ease-in-out infinite;
+}
+.meet-dot:nth-child(3){animation-delay:1s;}
+.meet-line{
+  flex:1;min-width:80px;max-width:200px;
+  height:1px;
+  background:linear-gradient(to right,var(--rose),rgba(212,168,83,0.5));
+  position:relative;overflow:hidden;
+}
+.meet-line::after{
+  content:'';position:absolute;
+  top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(to right,transparent,white,transparent);
+  animation:shimmer 2.5s ease-in-out infinite;
+}
+@keyframes shimmer{to{left:100%;}}
+@keyframes dotPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(232,117,138,0.5);}
+  50%{transform:scale(1.3);box-shadow:0 0 30px rgba(232,117,138,0.8);}
+}
+.meet-label{
+  font-size:0.75rem;letter-spacing:0.2em;
+  color:var(--muted);text-transform:uppercase;
+}
+
+/* ─── CLOSING ─── */
+.closing{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:4rem 2rem;
+  position:relative;overflow:hidden;
+}
+.closing-glow{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center, rgba(232,117,138,0.1) 0%, transparent 60%);
+  animation:glowPulse 5s ease-in-out infinite;
+}
+.closing h2{
+  font-family:'Pinyon Script',cursive;
+  font-size:clamp(3rem,12vw,7rem);
+  color:var(--rose);
+  text-shadow:0 0 80px rgba(232,117,138,0.4);
+  position:relative;z-index:1;
+  opacity:0;transform:scale(0.8);
+  transition:all 1.2s cubic-bezier(0.22,1,0.36,1);
+}
+.closing h2.visible{opacity:1;transform:scale(1);}
+.closing-poem{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.2rem;
+  line-height:2.2;color:var(--muted);
+  max-width:480px;margin-top:2.5rem;
+  position:relative;z-index:1;
+}
+.closing-sign{
+  font-family:'Pinyon Script',cursive;
+  font-size:2.5rem;color:var(--gold);
+  margin-top:2rem;position:relative;z-index:1;
+}
+
+/* hearts burst */
+.heart-burst{
+  position:fixed;pointer-events:none;
+  font-size:1.5rem;z-index:9000;
+  animation:burst 1s ease forwards;
+}
+@keyframes burst{
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  100%{opacity:0;transform:translateY(-80px) scale(0.5);}
+}
+
+/* Wide divider */
+.full-divider{
+  width:100%;height:1px;
+  background:linear-gradient(to right,transparent,rgba(232,117,138,0.2),rgba(212,168,83,0.2),transparent);
+  margin:0;
+}
+
+/* Two year badge */
+.badge{
+  display:inline-flex;align-items:center;gap:0.6rem;
+  padding:0.6rem 1.5rem;
+  border:1px solid rgba(212,168,83,0.4);
+  border-radius:50px;
+  font-size:0.8rem;letter-spacing:0.2em;
+  color:var(--gold-light);margin-bottom:2rem;
+  background:rgba(212,168,83,0.05);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(232,117,138,0.3);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div id="petalContainer"></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-name">Shiny</div>
+  <div class="intro-sub">Something made just for you ✦</div>
+  <div class="intro-tap" onclick="enterPage()">Open with love →</div>
+</div>
+
+<!-- MAIN -->
+<main id="mainContent" style="opacity:0;transition:opacity 1s ease;">
+
+  <!-- HERO -->
+  <section class="hero" style="max-width:100%;">
+    <div class="hero-glow"></div>
+    <p class="hero-eyebrow">✦ April 4th ✦ A day the world got luckier ✦</p>
+    <h1 class="hero-title">
+      Happy Birthday
+      <span class="script">Shiny</span>
+    </h1>
+    <p class="hero-date">April 4th — Your Day 🌸</p>
+    <p class="hero-desc">
+      The world got a little brighter the day you were born.<br/>
+      And my world got a little more complete the day you came into mine.
+    </p>
+    <div class="scroll-hint">Scroll to feel it</div>
+    <div class="scroll-line"></div>
+  </section>
+
+  <div class="full-divider"></div>
+
+  <!-- S1: What You Mean -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 01 — What You Mean To Me</span>
+      <h2 class="section-title">You are not just <em>special</em>.<br/>You are everything.</h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>Important. Valuable. Irreplaceable.</p>
+      <p>The kind of person I never want to lose. The kind of person I think about without any reason at all. The kind of person who makes me want to be better — just by being you.</p>
+      <p>I don't say that lightly, Shiny. I mean every single word.</p>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🌸</div><div class="divider-line"></div></div>
+
+  <!-- S2: Our Story -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 02 — Our Story</span>
+      <h2 class="section-title">Something so <em>small</em>.<br/>Something so real.</h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>We met on Snapchat. Just like that. Something so random, so small — and yet nothing about what we have feels random anymore.</p>
+      <p>Two years. No real meet yet — but two years of something so deeply, beautifully real. Every conversation. Every late night text. Every voice note. Every call. Every picture you shared. Every moment you chose to stay.</p>
+      <p>All of it is us. And I wouldn't trade a single second of it.</p>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="meet-visual">
+        <div><div class="meet-dot"></div><div class="meet-label" style="margin-top:0.5rem;">You</div></div>
+        <div class="meet-line"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--rose-light);font-size:1rem;">2 Years of Us</div>
+          <div style="font-size:0.7rem;color:var(--muted);letter-spacing:0.2em;margin-top:0.3rem;">SNAPCHAT → FOREVER</div>
+        </div>
+        <div class="meet-line"></div>
+        <div><div class="meet-dot"></div><div class="meet-label" style="margin-top:0.5rem;">Me</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">💛</div><div class="divider-line"></div></div>
+
+  <!-- S3: Little Things -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 03 — The Little Things That Make Me Happy</span>
+      <h2 class="section-title">You don't even <em>know</em><br/>what you do to me.</h2>
+    </div>
+    <div class="cards-grid reveal reveal-delay-1">
+      <div class="mini-card">
+        <span class="emoji">💬</span>
+        <p>When you text me — I smile before I even read it.</p>
+      </div>
+      <div class="mini-card">
+        <span class="emoji">📞</span>
+        <p>When you call — my whole day changes in one second.</p>
+      </div>
+      <div class="mini-card">
+        <span class="emoji">📸</span>
+        <p>When you send your pic — I just stare and smile like an idiot.</p>
+      </div>
+      <div class="mini-card">
+        <span class="emoji">🌙</span>
+        <p>When you talk to me — everything else just disappears.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">✨</div><div class="divider-line"></div></div>
+
+  <!-- S4: My Peace -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 04 — You Are My Peace</span>
+      <h2 class="section-title">You make my world <em>quieter</em>.<br/>In the best way.</h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>Some people make life louder. You make mine quieter — in the best possible way.</p>
+      <p>When I talk to you, I forget what I was even stressed about. When I hear your voice, something in me just... relaxes. Completely.</p>
+      <p>You are my calm. My comfort. My peace. And I didn't know how much I needed that — until I found you.</p>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🙏</div><div class="divider-line"></div></div>
+
+  <!-- S5: You Forgave Me -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 05 — You Forgave Me</span>
+      <h2 class="section-title">You came back.<br/>Every. Single. <em>Time.</em></h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>I know I'm not perfect. I've made mistakes. More than once.</p>
+      <p>And every time — you forgave me. You didn't have to. But you did. You came back. You talked again. You loved again.</p>
+      <p>That takes a kind of heart that not everyone has. You have it, Shiny. And I don't take it lightly. I'm sorry for every time I hurt you. And thank you — for every time you stayed.</p>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="quote-block">
+        <p>"Forgiveness is not ordinary. And neither are you."</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">💫</div><div class="divider-line"></div></div>
+
+  <!-- S6: Two Years -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 06 — Two Years</span>
+      <h2 class="section-title">Think about everything<br/>inside those <em>two years.</em></h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>The good days. The hard days. The silent days. The days we laughed for absolutely no reason.</p>
+      <p>The days we almost lost each other. And yet — here we are. Still together. Still talking. Still us.</p>
+      <p>That's not accident. That's not luck. That's something real. That's you and me — and I am proud of every single day of it.</p>
+    </div>
+    <div class="reveal reveal-delay-2" style="margin-top:2rem;">
+      <div class="badge">✦ 2 Years ✦ Countless Memories ✦ One Us</div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🌙</div><div class="divider-line"></div></div>
+
+  <!-- S7: Distance -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 07 — The Distance</span>
+      <h2 class="section-title">Miles between us.<br/>Never <em>hearts</em> between us.</h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>Screens between us. Distance between us. But never hearts between us.</p>
+      <p>Distance never made me love you less. If anything — it made me realize how much I actually need you. Not having you near makes me want you closer. Every single day.</p>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🌟</div><div class="divider-line"></div></div>
+
+  <!-- S8: Things I Love -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 08 — Things I Love About You</span>
+      <h2 class="section-title">Let me count<br/>the <em>ways.</em></h2>
+    </div>
+    <div class="bubbles reveal reveal-delay-1">
+      <span class="bubble">Your smile 😊</span>
+      <span class="bubble">Your laugh 😄</span>
+      <span class="bubble">Your forgiving heart 🤍</span>
+      <span class="bubble">The way you care</span>
+      <span class="bubble">Your patience with me</span>
+      <span class="bubble">The fact that you stayed</span>
+      <span class="bubble">Your voice 🎙️</span>
+      <span class="bubble">Your pictures 📸</span>
+      <span class="bubble">Your silly side</span>
+      <span class="bubble">Your strong side</span>
+      <span class="bubble">Your kindness</span>
+      <span class="bubble">Everything you are ✨</span>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🤝</div><div class="divider-line"></div></div>
+
+  <!-- S9: Promises -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 09 — What I Promise You</span>
+      <h2 class="section-title">My promises to <em>you</em>,<br/>Shiny.</h2>
+    </div>
+    <ul class="promise-list reveal reveal-delay-1">
+      <li>I promise to never take you for granted.</li>
+      <li>I promise to never stop trying.</li>
+      <li>I promise to be honest, even when it's hard.</li>
+      <li>I promise to show up — in every way I can.</li>
+      <li>I promise that one day, this distance will end.</li>
+      <li>I promise to make every moment worth the wait.</li>
+      <li>I promise you deserve nothing less than everything — and I want to be the one who gives it to you.</li>
+    </ul>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🎂</div><div class="divider-line"></div></div>
+
+  <!-- S10: Birthday Wish -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 10 — Your Birthday Wish</span>
+      <h2 class="section-title">I want you to <em>feel</em> it<br/>today.</h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>On your birthday, I don't want to just say "happy birthday" and move on. I want you to feel it. I want you to sit with this and know —</p>
+      <p>Someone out there is thinking of you right now. Someone out there is smiling just because it's your day. Someone out there is so grateful you were born.</p>
+      <p>That someone — is me. Have the most beautiful birthday, my Shiny. 🎂🌸</p>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">🌈</div><div class="divider-line"></div></div>
+
+  <!-- S11: When We Meet -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 11 — When We Finally Meet</span>
+      <h2 class="section-title">That first moment —<br/>when it's <em>not a screen</em> anymore.</h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>I think about it sometimes. That first real moment. When I actually see you standing there.</p>
+      <p>I don't know what I'll say. I might not say anything at all. I'll probably just smile like I've never smiled before. Because finally — after all this time — there you are. My Shiny. Right in front of me.</p>
+      <p>I can't wait for that day. I really, truly can't.</p>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="quote-block">
+        <p>"I'm waiting. I'm patient. Because you — you are worth every single wait."</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">✦</div><div class="divider-line"></div></div>
+
+  <!-- S12: You Are Enough -->
+  <section>
+    <div class="reveal">
+      <span class="section-label">✦ 12 — You Are Enough</span>
+      <h2 class="section-title">Right now.<br/>As you are today.<br/>You are <em>more than enough.</em></h2>
+    </div>
+    <div class="section-body reveal reveal-delay-1">
+      <p>On your birthday, I want you to hear this clearly — you are enough. Exactly as you are. Not when you're perfect. Not when you have everything figured out.</p>
+      <p>Right now. Today. You are more than enough for me. You are more than enough for this world. Don't ever, ever forget that.</p>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-icon">❤️</div><div class="divider-line"></div></div>
+
+  <!-- S13: Closing -->
+  <section class="closing" style="max-width:100%;">
+    <div class="closing-glow"></div>
+    <h2 id="closingTitle">Always Yours</h2>
+    <div class="closing-poem reveal">
+      Two years ago, I didn't know you.<br/>
+      Now you mean to me.<br/><br/>
+ 
+      You are rare, Shiny. Truly rare.<br/><br/>
+      On your birthday, I just want you to know —<br/>
+      You are loved. Deeply. Completely.<br/>
+      By me. 🎂❤️
+    </div>
+    <div class="closing-sign reveal reveal-delay-2">— Always yours, with all my love 🌸</div>
+  </section>
+
+</main>
+
+<script>
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx-6+'px';
+  cursor.style.top=my-6+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx-18+'px';
+  ring.style.top=ry-18+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ─── STARS ───
+const canvas=document.getElementById('starCanvas');
+const ctx=canvas.getContext('2d');
+let stars=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+for(let i=0;i<180;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*1.2,
+    a:Math.random(),
+    speed:0.003+Math.random()*0.008
+  });
+}
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s=>{
+    s.a+=s.speed;
+    const alpha=0.3+0.5*Math.abs(Math.sin(s.a));
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(245,163,179,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ─── PETALS ───
+const petalContainer=document.getElementById('petalContainer');
+const emojis=['🌸','🌺','✿','💕','🌷','✦','💛'];
+function spawnPetal(){
+  const p=document.createElement('div');
+  p.className='petal';
+  p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  p.style.left=Math.random()*100+'vw';
+  p.style.animationDuration=(7+Math.random()*10)+'s';
+  p.style.animationDelay=(Math.random()*3)+'s';
+  p.style.fontSize=(0.8+Math.random()*0.8)+'rem';
+  petalContainer.appendChild(p);
+  setTimeout(()=>p.remove(),(17000));
+}
+setInterval(spawnPetal,1200);
+
+// ─── INTRO ───
+function enterPage(){
+  document.getElementById('intro').classList.add('hide');
+  document.getElementById('mainContent').style.opacity='1';
+  setTimeout(()=>document.getElementById('intro').remove(),1400);
+}
+
+// ─── SCROLL REVEAL ───
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:0.12});
+reveals.forEach(r=>obs.observe(r));
+
+// Closing title
+const closingTitle=document.getElementById('closingTitle');
+const closingObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.3});
+closingObs.observe(closingTitle);
+
+// ─── HEART BURST on click ───
+document.addEventListener('click',e=>{
+  for(let i=0;i<5;i++){
+    const h=document.createElement('div');
+    h.className='heart-burst';
+    h.textContent=['❤️','💕','🌸','✨','💛'][i];
+    h.style.left=(e.clientX-10+Math.random()*40-20)+'px';
+    h.style.top=(e.clientY-10)+'px';
+    h.style.animationDelay=(i*0.08)+'s';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),1000);
+  }
+});
+</script>
+</body>
+</html>
